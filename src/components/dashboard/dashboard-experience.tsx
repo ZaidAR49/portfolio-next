@@ -2,6 +2,7 @@
 import { FaEdit, FaTrash } from "react-icons/fa";
 import { getActiveExperiencesAction, deleteExperienceAction } from "@/actions/experience-action";
 import { Experience } from "@/lib/models/experience";
+import { formatExperiencePeriod } from "@/lib/utils/experience-date";
 import { Suspense, useState, useEffect } from "react";
 import { Loading } from "@/components/loading";
 import Link from 'next/link';
@@ -87,7 +88,9 @@ export function DashboardExperience() {
                                         </div>
                                         <div className="flex flex-col">
                                             <h3 className="text-lg font-bold text-foreground">{exp.role}</h3>
-                                            <p className="text-muted text-sm mt-0.5">{exp.company} • {exp.period}</p>
+                                            <p className="text-muted text-sm mt-0.5">
+                                                {exp.company} • {formatExperiencePeriod(exp.start_date, exp.end_date, exp.period)}
+                                            </p>
                                             <p className="text-muted text-xs mt-2 line-clamp-2">{exp.description}</p>
                                         </div>
                                     </div>

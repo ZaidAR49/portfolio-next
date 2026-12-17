@@ -1,5 +1,6 @@
 "use client";
 import { Experience } from '@/lib/models/experience';
+import { formatExperiencePeriod } from '@/lib/utils/experience-date';
 import { FaBriefcase, FaGraduationCap } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 
@@ -43,7 +44,9 @@ export default function ExperienceTimeline({ experiences }: { experiences: Exper
                                     <div className="flex flex-col">
                                         <h3 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight group-hover:text-primary transition-colors duration-normal ease-smooth mb-1">{exp.role}</h3>
                                         <div className="flex items-center gap-3">
-                                            <span className="text-primary font-bold tracking-widest uppercase text-xs border border-primary/20 bg-primary/5 px-3 py-1 rounded-full">{exp.period}</span>
+                                            <span className="text-primary font-bold tracking-widest uppercase text-xs border border-primary/20 bg-primary/5 px-3 py-1 rounded-full">
+                                                {formatExperiencePeriod(exp.start_date, exp.end_date, exp.period)}
+                                            </span>
                                             <span className="text-muted font-bold text-lg">{exp.company}</span>
                                         </div>
                                     </div>

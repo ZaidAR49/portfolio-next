@@ -1,13 +1,33 @@
-import { Experience, ExperienceSchema } from "../models/experience";
+import { Experience } from "../models/experience";
 import sql from "@/lib/database-conection";
 import { updateTag, cacheLife, cacheTag } from "next/cache";
+import { formatExperiencePeriod, toPostgresDate } from "@/lib/utils/experience-date";
+
+function normalizeExperiencePayload(experience: Experience): Experience {
+    const start_date = toPostgresDate(experience.start_date) ?? experience.start_date;
+    const end_date = toPostgresDate(experience.end_date);
+    const period = formatExperiencePeriod(start_date, end_date, experience.period);
+
+    return {
+        ...experience,
+        start_date,
+        end_date,
+        period,
+    };
+}
 
 export const getActiveExperiences = async () => {
     "use cache";
     cacheTag("experiences");
     cacheLife("hours");
     try {
-        const { data, error } = await sql.from("experiences").select("*,users!inner(is_active)").eq("users.is_active", true);
+        const { data, error } = await sql
+            .from("experiences")
+            .select("*,users!inner(is_active)")
+            .eq("users.is_active", true)
+            .order("end_date", { ascending: false, nullsFirst: true })
+            .order("start_date", { ascending: false, nullsFirst: false })
+            .order("id", { ascending: false });
         if (error) {
             throw error;
         }
@@ -24,7 +44,12 @@ export const getExperiences = async () => {
     cacheTag("experiences");
     cacheLife("hours");
     try {
-        const { data, error } = await sql.from("experiences").select("*");
+        const { data, error } = await sql
+            .from("experiences")
+            .select("*")
+            .order("end_date", { ascending: false, nullsFirst: true })
+            .order("start_date", { ascending: false, nullsFirst: false })
+            .order("id", { ascending: false });
         if (error) {
             throw error;
         }
@@ -38,7 +63,8 @@ export const getExperiences = async () => {
 // add experience
 export const addExperience = async (experience: Experience) => {
     try {
-        const { data, error } = await sql.from("experiences").insert(experience);
+        const payload = normalizeExperiencePayload(experience);
+        const { data, error } = await sql.from("experiences").insert(payload);
         if (error) {
             throw error;
         }
@@ -53,7 +79,8 @@ export const addExperience = async (experience: Experience) => {
 //update experience
 export const updateExperience = async (experience: Experience) => {
     try {
-        const { data, error } = await sql.from("experiences").update(experience).eq("id", experience.id);
+        const payload = normalizeExperiencePayload(experience);
+        const { data, error } = await sql.from("experiences").update(payload).eq("id", experience.id);
         if (error) {
             throw error;
         }
@@ -120,7 +147,13 @@ export const getExperiencesByUserId = async (userId: number) => {
     cacheTag("experiences");
     cacheLife("hours");
     try {
-        const { data, error } = await sql.from("experiences").select("*").eq("user_id", userId);
+        const { data, error } = await sql
+            .from("experiences")
+            .select("*")
+            .eq("user_id", userId)
+            .order("end_date", { ascending: false, nullsFirst: true })
+            .order("start_date", { ascending: false, nullsFirst: false })
+            .order("id", { ascending: false });
         if (error) {
             throw error;
         }

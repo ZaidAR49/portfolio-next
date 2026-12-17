@@ -26,6 +26,7 @@ import {
     getActiveExperiences,
     getExperienceById,
 } from "@/lib/services/experience-service";
+import { parsePeriodToDates } from "@/lib/utils/experience-date";
 import {
     addCourse,
     getCoursesByUserId,
@@ -188,10 +189,13 @@ export async function importDataAction(data: any) {
         // 5. Prepare and add experiences
         if (Array.isArray(data.experiences)) {
             for (const exp of data.experiences) {
+                const parsedDates = !exp.start_date ? parsePeriodToDates(exp.period) : null;
                 const newExp = {
                     user_id: newUserId,
                     role: exp.role,
                     period: exp.period,
+                    start_date: exp.start_date || parsedDates?.start_date || "",
+                    end_date: exp.end_date !== undefined ? exp.end_date : (parsedDates?.end_date ?? null),
                     description: exp.description,
                     company: exp.company,
                 };

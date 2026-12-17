@@ -1,11 +1,13 @@
 'use client';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { addExperienceAction, updateExperienceAction, getExperienceByIdAction } from '@/actions/experience-action';
 import { getActiveUserAction } from '@/actions/user-action';
 import { Experience, ExperienceSchema } from "@/lib/models/experience";
+import { MonthYearPicker } from '@/components/ui/month-year-picker';
+import { parsePeriodToDates, toMonthValue } from '@/lib/utils/experience-date';
 import { toast, Toaster } from 'sonner';
 import { Loading } from '@/components/loading';
 import Link from 'next/link';
@@ -18,15 +20,22 @@ export function DashboardExperienceForm({ experienceId }: { experienceId?: numbe
     const isEditMode = !!experienceId;
     const [activeUserId, setActiveUserId] = useState<number | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isCurrent, setIsCurrent] = useState(false);
 
     const {
         register,
+        control,
         handleSubmit,
         formState: { errors },
         reset,
+        setValue,
         watch
     } = useForm<Experience>({
         resolver: zodResolver(ExperienceSchema),
+        defaultValues: {
+            start_date: '',
+            end_date: null,
+        },
     });
 
     const expDesc = watch('description') || '';
@@ -47,11 +56,17 @@ export function DashboardExperienceForm({ experienceId }: { experienceId?: numbe
                 if (exp) {
                     const expData = Array.isArray(exp) ? exp[0] : exp;
                     if (expData) {
+                        const fallbackDates = !expData.start_date ? parsePeriodToDates(expData.period) : null;
+                        const startMonth = toMonthValue(expData.start_date || fallbackDates?.start_date);
+                        const endMonth = toMonthValue(expData.end_date || fallbackDates?.end_date);
+                        setIsCurrent(!endMonth);
                         reset({
                             id: expData.id,
                             user_id: expData.user_id,
                             role: expData.role,
                             company: expData.company,
+                            start_date: startMonth,
+                            end_date: endMonth || null,
                             period: expData.period,
                             description: expData.description,
                         });
@@ -133,15 +148,57 @@ export function DashboardExperienceForm({ experienceId }: { experienceId?: numbe
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-1 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-xs font-bold text-muted mb-2 uppercase tracking-wider">Period</label>
-                                    <input
-                                        {...register('period')}
-                                        placeholder="e.g. Sep 2025 - Present"
-                                        className="w-full bg-elevated border border-border rounded-xl px-4 py-3 text-foreground placeholder-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                                    <label className="block text-xs font-bold text-muted mb-2 uppercase tracking-wider">Start Date</label>
+                                    <Controller
+                                        name="start_date"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <MonthYearPicker
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                                placeholder="Select start month & year"
+                                                hasError={!!errors.start_date}
+                                            />
+                                        )}
                                     />
-                                    {errors.period && <p className="text-red-400 text-xs mt-1">{errors.period.message}</p>}
+                                    {errors.start_date && <p className="text-red-400 text-xs mt-1">{errors.start_date.message}</p>}
+                                </div>
+
+                                <div>
+                                    <div className="flex items-center justify-between mb-2">
+                                        <label className="block text-xs font-bold text-muted uppercase tracking-wider">End Date</label>
+                                        <label className="inline-flex items-center gap-2 text-xs font-medium text-muted hover:text-foreground cursor-pointer select-none">
+                                            <input
+                                                type="checkbox"
+                                                checked={isCurrent}
+                                                onChange={(e) => {
+                                                    const checked = e.target.checked;
+                                                    setIsCurrent(checked);
+                                                    if (checked) {
+                                                        setValue('end_date', null, { shouldValidate: true });
+                                                    }
+                                                }}
+                                                className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
+                                            />
+                                            <span>Currently working here</span>
+                                        </label>
+                                    </div>
+                                    <Controller
+                                        name="end_date"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <MonthYearPicker
+                                                value={isCurrent ? null : field.value}
+                                                onChange={(val) => field.onChange(val)}
+                                                disabled={isCurrent}
+                                                placeholder={isCurrent ? 'Present' : 'Select end month & year'}
+                                                hasError={!!errors.end_date}
+                                            />
+                                        )}
+                                    />
+                                    {errors.end_date && <p className="text-red-400 text-xs mt-1">{errors.end_date.message}</p>}
                                 </div>
                             </div>
 

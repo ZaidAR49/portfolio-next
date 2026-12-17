@@ -68,6 +68,8 @@ CREATE TABLE public.experiences (
     user_id     integer,
     role        character varying(255),
     period      character varying(100),
+    start_date  date,
+    end_date    date,
     description text,
     company     character varying(255),
     CONSTRAINT experiences_pkey PRIMARY KEY (id),
@@ -451,12 +453,14 @@ BEGIN
 
   -- Insert Experience
   INSERT INTO public.experiences (
-    user_id, role, company, period, description
+    user_id, role, company, period, start_date, end_date, description
   ) VALUES (
     v_user_id, 
     'Internship — Quality Assurance', 
     'ARD (ArabiaWeather)', 
     'Sep 2025 – Present', 
+    '2025-09-01',
+    NULL,
     'Assisted in the quality assurance process, testing software to ensure it meets standard requirements and specifications.'
   );
 
