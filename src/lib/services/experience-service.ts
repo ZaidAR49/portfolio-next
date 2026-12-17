@@ -163,4 +163,4 @@ export const getExperiencesByUserId = async (userId: number) => {
         console.error("Error fetching experiences by user id:", error);
         return [];
     }
-}
+}

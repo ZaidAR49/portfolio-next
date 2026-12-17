@@ -2,9 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { timingSafeEqual } from "crypto";
 
-// Force dynamic rendering — this route must never be statically cached.
-export const dynamic = "force-dynamic";
-
 /**
  * Constant-time string comparison to prevent timing attacks on the secret.
  * Returns false if lengths differ (immediately, but after a fake compare so
