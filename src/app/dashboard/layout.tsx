@@ -8,8 +8,12 @@ import { getActivePortfolioNameAction } from "@/actions/user-action";
 
 
 export const metadata: Metadata = {
-    title: "Zaid Alradaideh dashboard",
-    description: "Zaid Alradaideh - dashboard Portfolio ",
+    title: "Dashboard",
+    description: "Zaid Alradaideh - Portfolio Admin Dashboard",
+    robots: {
+        index: false,
+        follow: false,
+    },
 };
 
 async function AuthHeader() {

@@ -93,7 +93,7 @@ export default function HeroSection({ user, skills }: { user: User, skills: Skil
 
                     <motion.div variants={fadeIn} className="mb-6 space-y-2">
                         <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-foreground tracking-tight leading-[1.1]">
-                            Hi, I'm <br className="hidden lg:block" />
+                            Hi, I&apos;m <br className="hidden lg:block" />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-foreground to-primary drop-shadow-sm">
                                 {user.name}
                             </span>
@@ -109,7 +109,7 @@ export default function HeroSection({ user, skills }: { user: User, skills: Skil
                             Download CV
                         </Link>
                         <Link href={'/#contact'} className="w-full sm:w-auto px-8 py-4 bg-transparent border border-border hover:border-primary text-foreground hover:text-primary font-bold rounded-full transition-all duration-normal ease-smooth transform hover:-translate-y-1 text-center">
-                            Let's Connect
+                            Let&apos;s Connect
                         </Link>
                     </motion.div>
                 </motion.div>
@@ -165,7 +165,14 @@ export default function HeroSection({ user, skills }: { user: User, skills: Skil
 
                     {/* Small Decorative Floating Icon */}
                     {user.linkedin_url && (
-                        <Link href={user.linkedin_url} target="_blank" onClick={() => posthog.capture("linkedin_profile_viewed")} className="absolute top-1/2 -left-5 w-10 h-10 bg-surface/80 backdrop-blur-md border border-border rounded-xl flex items-center justify-center shadow-lg transform -translate-x-4 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-hover:text-[#0a66c2] text-muted transition-all duration-500 ease-smooth z-20 hover:scale-110">
+                        <Link
+                            href={user.linkedin_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="LinkedIn profile"
+                            onClick={() => posthog.capture("linkedin_profile_viewed")}
+                            className="absolute top-1/2 -left-5 w-10 h-10 bg-surface/80 backdrop-blur-md border border-border rounded-xl flex items-center justify-center shadow-lg transform -translate-x-4 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-hover:text-[#0a66c2] text-muted transition-all duration-500 ease-smooth z-20 hover:scale-110"
+                        >
                             <FaLinkedin className="w-5 h-5" />
                         </Link>
                     )}

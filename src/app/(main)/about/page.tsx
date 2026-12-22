@@ -1,9 +1,14 @@
+import type { Metadata } from 'next'
 import { getActiveUserAction } from '@/actions/user-action'
 import { getActiveSkillsAction } from '@/actions/skill-action'
 import { getActiveCategoriesAction } from '@/actions/category-action'
+import { getActiveUser } from '@/lib/services/user-service'
 import { getActiveExperiences } from '@/lib/services/experience-service'
 import { getActiveEducation } from '@/lib/services/education-service'
 import { getActiveCourses } from '@/lib/services/course-service'
+import type { Education } from '@/lib/models/education'
+import type { Course } from '@/lib/models/course'
+import { SITE_URL, serializeJsonLd, truncateDescription } from '@/lib/seo'
 import { Suspense } from 'react'
 import { Loading } from '@/components/loading'
 import { FaGithub, FaLinkedin } from 'react-icons/fa'
@@ -14,6 +19,39 @@ import SkillsSection from '@/components/skills-section'
 
 import GlowButton from '@/components/ui/glow-button'
 
+export async function generateMetadata(): Promise<Metadata> {
+    try {
+        const user = await getActiveUser();
+        const description = truncateDescription(
+            user.about_description || user.capabilities_description || user.hero_description,
+            160
+        );
+        return {
+            title: 'About',
+            description,
+            alternates: {
+                canonical: '/about',
+            },
+            openGraph: {
+                type: 'profile',
+                url: `${SITE_URL}/about`,
+                title: `About ${user.name}`,
+                description,
+            },
+            twitter: {
+                card: 'summary_large_image',
+                title: `About ${user.name}`,
+                description,
+            },
+        };
+    } catch {
+        return {
+            title: 'About',
+            alternates: { canonical: '/about' },
+        };
+    }
+}
+
 const page = async () => {
     const user = await getActiveUserAction();
     const skills = await getActiveSkillsAction();
@@ -22,8 +60,52 @@ const page = async () => {
     const education = await getActiveEducation();
     const courses = await getActiveCourses();
 
+    const sameAs = [user.github_url, user.linkedin_url].filter(Boolean);
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        url: `${SITE_URL}/about`,
+        mainEntity: {
+            "@type": "Person",
+            "@id": `${SITE_URL}/#person`,
+            name: user.name,
+            jobTitle: user.job_title,
+            description: truncateDescription(user.about_description || user.hero_description, 300),
+            url: SITE_URL,
+            ...(user.picture_url ? { image: user.picture_url } : {}),
+            ...(sameAs.length > 0 ? { sameAs } : {}),
+            ...(skills.length > 0 ? { knowsAbout: skills.map((s) => s.name) } : {}),
+            ...(education && education.length > 0
+                ? {
+                    alumniOf: (education as Education[]).map((edu) => ({
+                        "@type": "EducationalOrganization",
+                        name: edu.institution,
+                    })),
+                }
+                : {}),
+            ...(courses && courses.length > 0
+                ? {
+                    hasCredential: (courses as Course[]).map((course) => ({
+                        "@type": "EducationalOccupationalCredential",
+                        name: course.title,
+                        credentialCategory: course.type,
+                        recognizedBy: {
+                            "@type": "Organization",
+                            name: course.provider,
+                        },
+                        ...(course.certificate_url ? { url: course.certificate_url } : {}),
+                    })),
+                }
+                : {}),
+        },
+    };
+
     return (
-        <main className="min-h-screen pt-32 pb-24 relative z-10 w-full mt-32">
+        <div className="min-h-screen pt-32 pb-24 relative z-10 w-full mt-32">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+            />
             <Suspense fallback={<Loading />}>
                 <section id="aboutfirst" className='flex flex-col md:flex-row items-start gap-12 lg:gap-20 max-w-[1600px] mx-auto px-4 md:px-8 xl:px-12 w-full'>
                     {/* Left Column: Header */}
@@ -137,7 +219,7 @@ const page = async () => {
                     </section>
                 )}
             </Suspense>
-        </main>
+        </div>
     )
 }
 

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import "@/app/globals.css";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
@@ -6,10 +5,6 @@ import { cookies } from "next/headers";
 import { checkAuth } from "@/lib/auth";
 import { Suspense } from "react";
 import { getActivePortfolioNameAction } from "@/actions/user-action";
-export const metadata: Metadata = {
-  title: "Zaid Alradaideh",
-  description: "Zaid Alradaideh - Portfolio",
-};
 
 async function athCheck() {
   let openDashboard = false;
