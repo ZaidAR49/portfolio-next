@@ -53,6 +53,10 @@ const page = async () => {
     getActiveCategoriesAction("skill"),
   ]);
 
+  const featuredProjects = [...projects]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .slice(0, 3);
+
   const sameAs = [user.github_url, user.linkedin_url].filter(Boolean);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -88,7 +92,7 @@ const page = async () => {
       <div className="absolute top-0 inset-x-0 h-[600px] bg-gradient-to-b from-[#38bdf8]/10 via-transparent to-transparent pointer-events-none -z-10 blur-3xl opacity-60" />
 
       <HeroSection user={user} skills={skills} />
-      <Projects projects={projects} categories={projectCategories} />
+      <Projects projects={featuredProjects} categories={projectCategories} />
       <SkillsSection skills={skills} categories={skillCategories} />
       <About title={user.about_title} description={user.about_description} />
     </div>

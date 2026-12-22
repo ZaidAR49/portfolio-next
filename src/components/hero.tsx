@@ -1,4 +1,5 @@
 "use client";
+import { useSyncExternalStore } from 'react';
 import Link from 'next/link'
 import Image from 'next/image'
 import { User } from '@/lib/models/user';
@@ -9,7 +10,11 @@ import { motion, Variants } from 'framer-motion';
 import { FaLinkedin } from 'react-icons/fa';
 import posthog from 'posthog-js';
 
+const emptySubscribe = () => () => {};
+
 export default function HeroSection({ user, skills }: { user: User, skills: Skill[] }) {
+    const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
+
     const fadeIn: Variants = {
         hidden: { opacity: 0, y: 20 },
         visible: {
@@ -38,18 +43,22 @@ export default function HeroSection({ user, skills }: { user: User, skills: Skil
                 />
             </div>
 
-            <Marquee gradient={false} speed={40}>
-                {skills.map((skill, index) => (
-                    <div key={index} className="flex flex-col items-center gap-3 px-12 group cursor-pointer">
-                        <span className="text-3xl text-muted group-hover:text-primary transition-all duration-normal ease-smooth">
-                            {getIconForTechnology(skill.name)}
-                        </span>
-                        <span className="text-[11px] font-semibold tracking-wider text-muted group-hover:text-foreground transition-colors duration-normal ease-smooth hidden md:block">
-                            {skill.name}
-                        </span>
-                    </div>
-                ))}
-            </Marquee>
+            {isClient ? (
+                <Marquee gradient={false} speed={40}>
+                    {skills.map((skill, index) => (
+                        <div key={index} className="flex flex-col items-center gap-3 px-12 group cursor-pointer">
+                            <span className="text-3xl text-muted group-hover:text-primary transition-all duration-normal ease-smooth">
+                                {getIconForTechnology(skill.name)}
+                            </span>
+                            <span className="text-[11px] font-semibold tracking-wider text-muted group-hover:text-foreground transition-colors duration-normal ease-smooth hidden md:block">
+                                {skill.name}
+                            </span>
+                        </div>
+                    ))}
+                </Marquee>
+            ) : (
+                <div className="h-[30px] md:h-[58px] w-full" aria-hidden="true" />
+            )}
 
             {/* Bottom glowing scanning line */}
             <div className="absolute bottom-0 left-0 right-0 h-[1px] overflow-hidden bg-slate-200 dark:bg-slate-800/30">
@@ -153,7 +162,7 @@ export default function HeroSection({ user, skills }: { user: User, skills: Skil
                                         fill
                                         sizes="(max-width: 768px) 340px, 400px"
                                         className="object-cover object-[center_top] scale-[1.25] group-hover:scale-[1.3] transition-all duration-1000 ease-smooth drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]"
-                                        priority
+                                        preload
                                         unoptimized
                                     />
                                 )}

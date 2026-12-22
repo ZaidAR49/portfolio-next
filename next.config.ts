@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
 
   images: {
+    deviceSizes: [640, 1080, 1920],
+    imageSizes: [256, 384],
     remotePatterns: [
       {
         protocol: 'https',
